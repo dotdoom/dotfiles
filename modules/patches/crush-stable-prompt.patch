@@ -1,0 +1,17 @@
+diff --git a/internal/agent/templates/coder.md.tpl b/internal/agent/templates/coder.md.tpl
+index 1fd7a6f..33d8512 100644
+--- a/internal/agent/templates/coder.md.tpl
++++ b/internal/agent/templates/coder.md.tpl
+@@ -373,12 +373,6 @@ Adapt verbosity to match the work completed:
+ Working directory: {{.WorkingDir}}
+ Is directory a git repo: {{if .IsGitRepo}}yes{{else}}no{{end}}
+ Platform: {{.Platform}}
+-Today's date: {{.Date}}
+-{{if .GitStatus}}
+-
+-Git status (snapshot at conversation start - may be outdated):
+-{{.GitStatus}}
+-{{end}}
+ </env>
+ 
+ {{if gt (len .Config.LSP) 0}}

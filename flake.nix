@@ -116,13 +116,25 @@
         );
       };
 
+      crushOverlay = _final: prev: {
+        crush = prev.crush.overrideAttrs (
+          _final': prevAttrs: {
+            patches = (prevAttrs.patches or [ ]) ++ [
+              # Remove volatile part of the system prompt to reuse cache across sessions
+              ./modules/patches/crush-stable-prompt.patch
+            ];
+          }
+        );
+      };
+
       agentOverlays = [
         llmAgentsOverlay
         homeassistantCliOverlay
       ];
 
-      # Applied to every pkgs import in this flake.
-      allOverlays = [ tmuxOverlay ] ++ agentOverlays;
+      # Applied to every pkgs import in this flake. crushOverlay must come
+      # after the agent-CLI overlays so prev.crush is already the fresh one.
+      allOverlays = [ tmuxOverlay ] ++ agentOverlays ++ [ crushOverlay ];
     in
     {
       checks = eachSystem (
@@ -150,6 +162,7 @@
 
       overlays.llm-agents = llmAgentsOverlay;
       overlays.tmux = tmuxOverlay;
+      overlays.crush = crushOverlay;
 
       homeModules = {
         mac-portable = import ./modules/home/mac-portable.nix;
