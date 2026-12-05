@@ -122,6 +122,8 @@
             patches = (prevAttrs.patches or [ ]) ++ [
               # Remove volatile part of the system prompt to reuse cache across sessions
               ./modules/patches/crush-stable-prompt.patch
+              # Sort MCP instructions and tools by server name
+              ./modules/patches/crush-mcp-order.patch
             ];
           }
         );

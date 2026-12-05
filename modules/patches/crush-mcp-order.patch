@@ -1,0 +1,45 @@
+diff --git a/internal/agent/agent.go b/internal/agent/agent.go
+index 77897d3..9903acb 100644
+--- a/internal/agent/agent.go
++++ b/internal/agent/agent.go
+@@ -949,10 +949,16 @@ func (a *sessionAgent) Run(ctx context.Context, call SessionAgentCall) (result *
+ 	}
+ 	var instructions strings.Builder
+ 
++	connected := make([]mcp.ClientInfo, 0)
+ 	for _, server := range mcp.GetStates() {
+-		if server.State != mcp.StateConnected {
+-			continue
++		if server.State == mcp.StateConnected {
++			connected = append(connected, server)
+ 		}
++	}
++	slices.SortFunc(connected, func(a, b mcp.ClientInfo) int {
++		return cmp.Compare(a.Name, b.Name)
++	})
++	for _, server := range connected {
+ 		if s := server.Client.InitializeResult().Instructions; s != "" {
+ 			instructions.WriteString(s)
+ 			instructions.WriteString("\n\n")
+diff --git a/internal/agent/tools/mcp-tools.go b/internal/agent/tools/mcp-tools.go
+index 08774ac..26049a8 100644
+--- a/internal/agent/tools/mcp-tools.go
++++ b/internal/agent/tools/mcp-tools.go
+@@ -1,6 +1,7 @@
+ package tools
+ 
+ import (
++	"cmp"
+ 	"context"
+ 	"fmt"
+ 	"slices"
+@@ -35,6 +36,9 @@ func GetMCPTools(permissions permission.Service, cfg *config.ConfigStore, wd str
+ 			})
+ 		}
+ 	}
++	slices.SortFunc(result, func(a, b *Tool) int {
++		return cmp.Compare(a.Name(), b.Name())
++	})
+ 	return result
+ }
+ 
