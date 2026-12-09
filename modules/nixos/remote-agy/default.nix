@@ -498,6 +498,7 @@ in
     fonts.packages = lib.mkIf cfg.browser.enable [
       pkgs.dejavu_fonts
       pkgs.liberation_ttf
+      pkgs.noto-fonts-color-emoji
     ];
 
     users.users.${user} = {
