@@ -107,9 +107,10 @@ mcp add galaxus \
   --url "https://mcp.galaxus.ch" \
   --timeout 30
 
-# TODO: in YOLO mode we shouldn't need these, right?
 permissions allow mcp_nix_nix
 permissions allow mcp_tavily_tavily_search mcp_tavily_tavily_extract
+
+permissions unblock ssh scp curl wget xargs ip netstat route env eval nohup
 
 # A Signal session is a chat, not a coding workspace. `question` renders a
 # terminal form the phone can never see, so it is pure dead weight (~1.6k
