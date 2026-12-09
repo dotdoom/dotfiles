@@ -39,3 +39,17 @@ previous generation. Check the change does not break rollback, e.g.:
 
 If the change mutates state beyond what booting a previous generation can
 undo, require an explicit rollback procedure in the change description.
+
+## 3. Require verification on a test system for behavior changes
+
+Any change that alters behavior must be verified on a test system before
+approval — static checks, formatting, or a successful build alone are not
+enough.
+
+- Confirm the PR description or comments include evidence that the new or
+  changed behavior was exercised on a test system (e.g., test host, VM, or
+  staging environment) and observed working as expected.
+- If a behavior change lacks test-system verification, request changes asking
+  the author to verify it on a test system and report the results.
+- Purely non-behavioral changes (documentation, comments, formatting) do not
+  require this check.
