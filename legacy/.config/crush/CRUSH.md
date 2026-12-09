@@ -1,5 +1,15 @@
 # Global agent instructions
 
+## Comments
+
+Comments are only necessary to explain "why". Avoid comments which explain
+"how". Instead, the code should be self-explanatory.
+
+When refactoring the code, avoid comments which rely on how it was behaving
+before, e.g. "we are doing X because Y could not work".
+
+Never duplicate constant values from the code into the comment text.
+
 ## Git
 
 Never perform a git operation that modifies the repository or the working tree
