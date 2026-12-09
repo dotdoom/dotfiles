@@ -79,6 +79,43 @@ let
     '';
   };
 
+  # Antigravity's built-in browser subagent launches `chrome-devtools-mcp --autoConnect`,
+  # which opens ~/.config/google-chrome/DevToolsActivePort with O_NOFOLLOW.
+  # Running Chromium (whose compiled-in default profile is ~/.config/chromium) with
+  # --user-data-dir pointing at ~/.config/google-chrome writes DevToolsActivePort where
+  # --autoConnect expects it while still satisfying Chrome 136+'s requirement that
+  # --remote-debugging-port use a non-default user data directory.
+  browserProfileDir = "${userHome}/.config/google-chrome";
+
+  browserScript = pkgs.writeShellApplication {
+    name = "remote-agy-browser";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = ''
+      profile="${browserProfileDir}"
+      mkdir -p "$profile"
+      rm -f \
+        "$profile/DevToolsActivePort" \
+        "$profile/SingletonLock" \
+        "$profile/SingletonSocket" \
+        "$profile/SingletonCookie"
+      args=(
+        --headless=new
+        --remote-debugging-address=127.0.0.1
+        --remote-debugging-port=0
+        "--user-data-dir=$profile"
+        ${lib.escapeShellArg "--window-size=${cfg.browser.windowSize}"}
+        --disable-gpu
+        --no-first-run
+        --no-default-browser-check
+        --disable-background-networking
+        --password-store=basic
+        ${lib.escapeShellArgs cfg.browser.extraArgs}
+        about:blank
+      )
+      exec "${lib.getExe cfg.browser.package}" "''${args[@]}"
+    '';
+  };
+
   setupScript = pkgs.writeShellApplication {
     name = "remote-agy-setup";
     runtimeInputs = [
@@ -370,6 +407,43 @@ in
         description = "Extra packages added to the remote Antigravity daemon and sidecar PATH.";
       };
     };
+
+    browser = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = ''
+          Whether to run a headless Chromium daemon (`antigravity-remote-browser`)
+          for the agent user so Antigravity's built-in `browser` subagent can
+          attach via `chrome-devtools-mcp --autoConnect`.
+        '';
+      };
+
+      package = lib.mkOption {
+        type = lib.types.package;
+        default = pkgs.chromium;
+        defaultText = lib.literalExpression "pkgs.chromium";
+        description = ''
+          Chromium-based browser package to run headless for the agent user.
+          Defaults to `pkgs.chromium` because its default profile is
+          `~/.config/chromium`, allowing `--user-data-dir=~/.config/google-chrome`
+          to be accepted as a non-default profile for `--remote-debugging-port`.
+        '';
+      };
+
+      windowSize = lib.mkOption {
+        type = lib.types.str;
+        default = "1280,720";
+        description = "Initial browser viewport size passed to `--window-size`.";
+      };
+
+      extraArgs = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        example = [ "--ignore-certificate-errors" ];
+        description = "Extra command-line flags passed to the headless browser daemon.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -418,7 +492,13 @@ in
       setupScript
       serverScript
     ]
-    ++ lib.optional cfg.giteaSidecar.enable giteaSidecar;
+    ++ lib.optional cfg.giteaSidecar.enable giteaSidecar
+    ++ lib.optional cfg.browser.enable browserScript;
+
+    fonts.packages = lib.mkIf cfg.browser.enable [
+      pkgs.dejavu_fonts
+      pkgs.liberation_ttf
+    ];
 
     users.users.${user} = {
       isNormalUser = true;
@@ -427,11 +507,35 @@ in
       description = "Antigravity remote agent user";
     };
 
-    systemd.services.antigravity-remote-control = {
-      description = "Antigravity Remote Control language server daemon";
+    systemd.services.antigravity-remote-browser = lib.mkIf cfg.browser.enable {
+      description = "Headless Chromium daemon for Antigravity remote-control agent";
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
+      serviceConfig = {
+        Type = "simple";
+        User = user;
+        Group = "users";
+        WorkingDirectory = userHome;
+        ExecStart = "${browserScript}/bin/remote-agy-browser";
+        ExecStopPost = "${pkgs.coreutils}/bin/rm -f ${browserProfileDir}/DevToolsActivePort";
+        Restart = "always";
+        RestartSec = "5s";
+        TimeoutStopSec = "15s";
+      };
+    };
+
+    systemd.services.antigravity-remote-control = {
+      description = "Antigravity Remote Control language server daemon";
+      wantedBy = [ "multi-user.target" ];
+      after = [
+        "network-online.target"
+      ]
+      ++ lib.optional cfg.browser.enable "antigravity-remote-browser.service";
+      wants = [
+        "network-online.target"
+      ]
+      ++ lib.optional cfg.browser.enable "antigravity-remote-browser.service";
       path =
         config.environment.systemPackages
         ++ [
@@ -440,6 +544,7 @@ in
           pkgs.curl
           pkgs.jq
           pkgs.python3
+          pkgs.nodejs
           pkgs.qmd # SDD plugin, TODO: set together with plugin
         ]
         ++ lib.optionals cfg.giteaSidecar.enable cfg.giteaSidecar.extraPackages;

@@ -33,7 +33,7 @@ Open the printed Google OAuth URL in your browser, paste the final redirect URL 
 sudo systemctl restart antigravity-remote-control
 ```
 
-Logs: `journalctl -u antigravity-remote-control -f` and `~${USER}-agent/.gemini/antigravity/sidecar_data/gitea/logs/sidecar.log`.
+Logs: `journalctl -u antigravity-remote-control -f`, `journalctl -u antigravity-remote-browser -f`, and `~${USER}-agent/.gemini/antigravity/sidecar_data/gitea/logs/sidecar.log`.
 
 ## When the Gitea Sidecar Wakes the Agent
 
