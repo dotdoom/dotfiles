@@ -5,7 +5,7 @@ provider add exa --disable true
 
 provider add local-ollama \
   --type openai-compat \
-  --base-url "http://ollama.home.arpa:11434/v1" \
+  --base-url "http://llm.home.arpa:4000/v1" \
   --api-key "ollama"
 
 # Bump timeout for longer prefill times (30k+ tokens).

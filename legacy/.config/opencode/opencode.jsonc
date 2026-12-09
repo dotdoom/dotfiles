@@ -12,7 +12,7 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "Ollama",
       "options": {
-        "baseURL": "http://ollama.home.arpa:11434/v1",
+        "baseURL": "http://llm.home.arpa:4000/v1",
         "apiKey": "ollama"
       },
       "models": {
