@@ -53,3 +53,28 @@ enough.
   the author to verify it on a test system and report the results.
 - Purely non-behavioral changes (documentation, comments, formatting) do not
   require this check.
+
+## 4. Avoid hardcoding infrastructure pointers
+
+Within NixOS configuration files, options from other services are reachable
+through `config` parameter. If service A needs access to service B through a
+URL or a port, the URL or port should not be hardcoded but rather use
+corresponding option from service B configuration. This applies to usernames,
+URLs, ports, system paths.
+
+## 5. Disallow duplicating defaults in several places
+
+Configuration to an application can usually be supplied via environment
+variables, config files or command line arguments. Each of them are independent
+and can provide layers of configurations, in addition to defaults potentially
+hardcoded in the application itself.
+
+On top of that, nix configuration options may also specify default values. This
+is unacceptable. For any native (i.e. developed within repo) application,
+defaults must not be specified more than once. If defaults exist in application,
+nix options must not have defaults. If defaults exist in nix, application must
+require all those flags.
+
+If there are several environments in which application can be running (such as
+production, manual test, automated test, ci), the common option values must be
+extracted into defaults or a shared configuration object.
