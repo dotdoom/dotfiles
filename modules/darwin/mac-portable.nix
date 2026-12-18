@@ -28,11 +28,19 @@
       };
 
       NSGlobalDomain = {
+        # defaults read NSGlobalDomain <option>
         NSAutomaticSpellingCorrectionEnabled = false;
         NSAutomaticCapitalizationEnabled = false;
         NSAutomaticPeriodSubstitutionEnabled = false;
         NSAutomaticWindowAnimationsEnabled = false;
+
+        # Faster keyboard repeat.
+        KeyRepeat = 2;
+        InitialKeyRepeat = 15;
       };
+
+      # Disable "language switch" function of the bottom-left "fn" button.
+      hitoolbox.AppleFnUsageType = "Do Nothing";
     };
   };
 
