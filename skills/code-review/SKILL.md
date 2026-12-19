@@ -7,7 +7,8 @@ description: >-
 
 # Code Review
 
-Run these checks against the change under review before approving it.
+Run these checks against the change under review before approving it. Never make
+additional changes when reviewing, unless specifically requested.
 
 ## 1. Audit the change with the SDD `audit` skill
 
@@ -53,6 +54,8 @@ enough.
   the author to verify it on a test system and report the results.
 - Purely non-behavioral changes (documentation, comments, formatting) do not
   require this check.
+- Any changes involving UI (redesign or adding or removing features) require
+  screenshots or a screencast (optional).
 
 ## 4. Avoid hardcoding infrastructure pointers
 
