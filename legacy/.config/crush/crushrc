@@ -23,13 +23,6 @@ model add local-ollama/gemma-large-1gpu \
   --can-reason true \
   --supports-images true
 
-model add local-ollama/qwen-small-1gpu \
-  --name "qwen-small-1gpu" \
-  --context-window 128000 \
-  --default-max-tokens 8192 \
-  --can-reason true \
-  --supports-images true
-
 # Must stay at or below the num_ctx the model is created with on nas
 # (hosts/nas/services/ollama.nix). Qwen 3.8 27b has a dense KV cache and only
 # fits the R9700 up to ~192k; past that ollama leaves gigabytes of weights in
@@ -58,7 +51,6 @@ model add mercury-halogen/qwen3.8-flash-next \
   --price-output 0.3 \
   --supports-images true
 
-# The GPU was never broken, the context window above was too large.
 model small local-ollama/qwen-large-1gpu --think
 model large mercury-halogen/qwen3.8-flash-next --think
 
@@ -106,23 +98,6 @@ mcp add galaxus \
   --type http \
   --url "https://mcp.galaxus.ch" \
   --timeout 30
-
-permissions allow mcp_nix_nix
-permissions allow mcp_tavily_tavily_search mcp_tavily_tavily_extract
-
-permissions unblock ssh scp curl wget xargs ip netstat route env eval nohup
-
-# A Signal session is a chat, not a coding workspace. `question` renders a
-# terminal form the phone can never see, so it is pure dead weight (~1.6k
-# prompt tokens on every request).
-permissions deny question
-
-# Optional further trims, ~1k prompt tokens each line. Uncomment as needed.
-# Scheduling, dispatched coding subagents, and language-server tools are
-# rarely used from a chat session.
-# permissions deny CronCreate CronDelete CronList
-# permissions deny dispatch_agent apply_dispatch dismiss_dispatch cancel_dispatch message_agent
-# permissions deny lsp_call_hierarchy lsp_definition lsp_diagnostics lsp_references lsp_rename lsp_replace_symbol lsp_restart lsp_symbols
 
 # Crush ships nil_ls, nixd and statix as built-in nix LSPs and starts every one
 # whose binary is on PATH, which means duplicate diagnostics. Only nixd is
