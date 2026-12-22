@@ -32,15 +32,11 @@
         }
       }
     },
-    // mercury binds the API to its own loopback, so this only works through the
-    // mercury-halogen-tunnel user unit (hosts/deimos/home.nix). The tunnel
-    // listens on 127.0.0.1 only, so "localhost" is not interchangeable here: it
-    // can resolve to ::1 first and then fail to connect.
     "mercury-halogen": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Mercury Halogen",
       "options": {
-        "baseURL": "http://127.0.0.1:8731/v1",
+        "baseURL": "http://mercury.home.arpa:8731/v1",
         "apiKey": "halogen",
         // Prefilling 200k+ tokens on this box outlives the built-in 5 minute
         // limits, so all three are switched off (same intent as crush's
